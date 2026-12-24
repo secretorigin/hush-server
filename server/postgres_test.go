@@ -8,7 +8,7 @@ import (
 )
 
 func TestFreshArchive(t *testing.T) {
-	dsn := os.Getenv("ECHO_TEST_EMPTY_DATABASE")
+	dsn := os.Getenv("HUSH_TEST_EMPTY_DATABASE")
 	if dsn == "" {
 		t.Skip("requires disposable postgres")
 	}
@@ -18,7 +18,7 @@ func TestFreshArchive(t *testing.T) {
 	if err := os.Chdir(t.TempDir()); err != nil {
 		t.Fatal(err)
 	}
-	n := Note{ID: "12345678-abcd-1234-1234-123456789012", Text: "расшифровка", Summary: "Темы", Brief: "Кратко", Title: "Test", Created: 1, State: "ready"}
+	n := Note{ID: "12345678-abcd-1234-1234-123456789012", Text: "transcript", Summary: "Topics", Brief: "Brief", Title: "Test", Created: 1, State: "ready"}
 	if err := save(n); err != nil {
 		t.Fatal(err)
 	}

@@ -40,15 +40,15 @@ func openArchive() error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err = tx.Exec(`CREATE TABLE IF NOT EXISTS echo_notes(id uuid PRIMARY KEY, note jsonb NOT NULL CHECK(note->>'id'=id::text));
- CREATE TABLE IF NOT EXISTS echo_store(singleton bool PRIMARY KEY CHECK(singleton), archive text NOT NULL);
- CREATE INDEX IF NOT EXISTS echo_created ON echo_notes (((note->>'created')::bigint) DESC)`); err != nil {
+	if _, err = tx.Exec(`CREATE TABLE IF NOT EXISTS hush_notes(id uuid PRIMARY KEY, note jsonb NOT NULL CHECK(note->>'id'=id::text));
+ CREATE TABLE IF NOT EXISTS hush_store(singleton bool PRIMARY KEY CHECK(singleton), archive text NOT NULL);
+ CREATE INDEX IF NOT EXISTS hush_created ON hush_notes (((note->>'created')::bigint) DESC)`); err != nil {
 		return err
 	}
 	var archive string
-	err = tx.QueryRow("SELECT archive FROM echo_store WHERE singleton").Scan(&archive)
+	err = tx.QueryRow("SELECT archive FROM hush_store WHERE singleton").Scan(&archive)
 	if errors.Is(err, sql.ErrNoRows) && os.IsNotExist(statErr) {
-		if err = tx.QueryRow("INSERT INTO echo_store VALUES(true,gen_random_uuid()::text) RETURNING archive").Scan(&archive); err != nil {
+		if err = tx.QueryRow("INSERT INTO hush_store VALUES(true,gen_random_uuid()::text) RETURNING archive").Scan(&archive); err != nil {
 			return err
 		}
 	} else if err != nil {
@@ -77,7 +77,7 @@ func openArchive() error {
 		if e != nil || json.Unmarshal(data, &n) != nil || n.ID != id {
 			return fmt.Errorf("invalid metadata")
 		}
-		if _, e = tx.Exec("INSERT INTO echo_notes VALUES($1,$2) ON CONFLICT DO NOTHING", id, string(data)); e != nil {
+		if _, e = tx.Exec("INSERT INTO hush_notes VALUES($1,$2) ON CONFLICT DO NOTHING", id, string(data)); e != nil {
 			return e
 		}
 		migrated = append(migrated, f.Name())
@@ -104,7 +104,7 @@ func openArchive() error {
 }
 func databaseNote(id string) (n Note, ok bool) {
 	var raw []byte
-	err := db.QueryRow("SELECT note FROM echo_notes WHERE id=$1", id).Scan(&raw)
+	err := db.QueryRow("SELECT note FROM hush_notes WHERE id=$1", id).Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
 		return n, false
 	}
@@ -113,7 +113,7 @@ func databaseNote(id string) (n Note, ok bool) {
 	return n, true
 }
 func databaseList(filter string) []Note {
-	rows, err := db.Query("SELECT note FROM echo_notes WHERE " + filter + " ORDER BY (note->>'created')::bigint DESC,id")
+	rows, err := db.Query("SELECT note FROM hush_notes WHERE " + filter + " ORDER BY (note->>'created')::bigint DESC,id")
 	checkDB(err)
 	defer rows.Close()
 	var notes []Note

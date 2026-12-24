@@ -28,7 +28,7 @@ func TestSingleAttemptAndManualRecovery(t *testing.T) {
 	recoverJobs()
 	var calls atomic.Int32
 	mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Echo-Worker") != "private" {
+		if r.Header.Get("X-Hush-Worker") != "private" {
 			t.Error("missing worker token")
 		}
 		if r.URL.Path == "/summary" {

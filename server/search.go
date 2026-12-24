@@ -7,7 +7,7 @@ import (
 )
 
 func normalizedSearch(s string) string {
-	return strings.ReplaceAll(strings.ToLower(s), "ё", "е")
+	return strings.ReplaceAll(strings.ToLower(s), "\u0451", "\u0435")
 }
 
 // Search only the transcript and metadata. Do not put search terms in URLs

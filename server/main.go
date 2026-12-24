@@ -40,7 +40,7 @@ var idPattern = regexp.MustCompile("^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9
 func save(n Note) error {
 	b, _ := json.Marshal(n)
 	if db != nil {
-		_, err := db.Exec("INSERT INTO echo_notes VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET note=excluded.note", n.ID, string(b))
+		_, err := db.Exec("INSERT INTO hush_notes VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET note=excluded.note", n.ID, string(b))
 		return err
 	}
 	p := n.ID + ".json"
@@ -300,7 +300,7 @@ func api(key, reader string) http.Handler {
 		if old, ok := readRaw(id); ok {
 			if old.State == "deleted" {
 				if old.Hash == hash {
-					w.Header().Set("X-Echo-SHA256", hash)
+					w.Header().Set("X-Hush-SHA256", hash)
 				}
 				w.WriteHeader(410)
 				return
@@ -309,7 +309,7 @@ func api(key, reader string) http.Handler {
 				w.WriteHeader(409)
 				return
 			}
-			w.Header().Set("X-Echo-SHA256", hash)
+			w.Header().Set("X-Hush-SHA256", hash)
 			w.WriteHeader(204)
 			return
 		}
@@ -317,7 +317,7 @@ func api(key, reader string) http.Handler {
 			w.WriteHeader(500)
 			return
 		}
-		w.Header().Set("X-Echo-SHA256", hash)
+		w.Header().Set("X-Hush-SHA256", hash)
 		w.WriteHeader(201)
 	})
 }
@@ -579,7 +579,7 @@ func postText(endpoint, content string, body io.Reader, timeout time.Duration) (
 	}
 	req.Header.Set("Content-Type", content)
 	if tok := os.Getenv("WORKER_TOKEN"); tok != "" {
-		req.Header.Set("X-Echo-Worker", tok)
+		req.Header.Set("X-Hush-Worker", tok)
 	}
 	resp, e := client.Do(req)
 	if e != nil {
@@ -742,10 +742,10 @@ func worker(endpoint string) {
 	}
 }
 func main() {
-	key := os.Getenv("ECHO_TOKEN")
+	key := os.Getenv("HUSH_TOKEN")
 	url := os.Getenv("ASR_URL")
 	if !validTokens(key, os.Getenv("READ_TOKEN"), os.Getenv("WRITE_TOKEN")) || url == "" {
-		log.Fatal("set ASR_URL and ECHO_TOKEN; all configured API tokens must be distinct, 32+ characters, no spaces")
+		log.Fatal("set ASR_URL and HUSH_TOKEN; all configured API tokens must be distinct, 32+ characters, no spaces")
 	}
 	if os.Chdir("data") != nil {
 		log.Fatal("missing data directory")

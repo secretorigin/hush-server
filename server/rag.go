@@ -58,7 +58,7 @@ func ragCall(ctx context.Context, route string, payload, target any) bool {
 		return false
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Echo-Worker", os.Getenv("WORKER_TOKEN"))
+	req.Header.Set("X-Hush-Worker", os.Getenv("WORKER_TOKEN"))
 	client := http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, e := client.Do(req)
 	if e != nil {
@@ -147,7 +147,7 @@ var ragSlot = make(chan struct{}, 1)
 var vectors = map[[32]byte][][]float32{}
 
 func ask(ctx context.Context, q string) (answer, bool) {
-	none := answer{Answer: "Недостаточно данных в записях.", Sources: []source{}}
+	none := answer{Answer: "There is not enough information in the recordings.", Sources: []source{}}
 	select {
 	case ragSlot <- struct{}{}:
 		defer func() { <-ragSlot }()

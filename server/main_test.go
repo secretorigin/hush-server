@@ -56,14 +56,14 @@ func TestRoundtrip(t *testing.T) {
 		if string(b) != audio {
 			t.Error("bad upload")
 		}
-		io.WriteString(w, `{"text":"Встреча с командой"}`)
+		io.WriteString(w, `{"text":"Team meeting"}`)
 	}))
 	defer mock.Close()
 	n, _ := read(id)
 	if !transcribe(n, mock.URL) {
 		t.Fatal("ASR")
 	}
-	if !strings.Contains(check("GET", "/v1/notes?q=встреча", reader, "", 200), "командой") {
+	if !strings.Contains(check("GET", "/v1/notes?q=team", reader, "", 200), "meeting") {
 		t.Fatal("missing result")
 	}
 	if strings.TrimSpace(check("GET", "/v1/notes?q=missing", key, "", 200)) != "[]" {
@@ -77,7 +77,7 @@ func TestOnlySummary(t *testing.T) {
 	if err := os.Chdir(t.TempDir()); err != nil {
 		t.Fatal(err)
 	}
-	n := Note{ID: "12345678-1234-1234-1234-000000000003", State: "ready", Text: "Исходный текст", Language: "ru"}
+	n := Note{ID: "12345678-1234-1234-1234-000000000003", State: "ready", Text: "Original transcript", Language: "ru"}
 	if err := save(n); err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestOnlySummary(t *testing.T) {
 		if r.Header.Get("Content-Type") != "application/json" {
 			t.Error("expected only text")
 		}
-		io.WriteString(w, `{"text":"Длинный итог","title":"Тема обсуждения","brief":"Короткий итог"}`)
+		io.WriteString(w, `{"text":"Full summary","title":"Discussion topic","brief":"Brief summary"}`)
 	}))
 	defer mock.Close()
 	t.Setenv("SUMMARY_URL", mock.URL)
@@ -104,7 +104,7 @@ func TestOnlySummary(t *testing.T) {
 		t.Fatal("summary must run once")
 	}
 	saved, _ := read(n.ID)
-	if saved.Text != n.Text || saved.Brief != "Короткий итог" || saved.Summary != "Длинный итог" || saved.Title != "Тема обсуждения" {
+	if saved.Text != n.Text || saved.Brief != "Brief summary" || saved.Summary != "Full summary" || saved.Title != "Discussion topic" {
 		t.Fatal(saved)
 	}
 }

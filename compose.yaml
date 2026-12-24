@@ -1,5 +1,5 @@
 services:
-  echo:
+  hush:
     build: .
     restart: unless-stopped
     read_only: true
@@ -8,7 +8,7 @@ services:
     volumes: ["recordings:/data"]
     ports: ["127.0.0.1:${PORT:-17860}:8080"]
     environment:
-      ECHO_TOKEN: ${ECHO_TOKEN:?Generate ECHO_TOKEN}
+      HUSH_TOKEN: ${HUSH_TOKEN:?Generate HUSH_TOKEN}
       READ_TOKEN: ${READ_TOKEN:-}
       WRITE_TOKEN: ${WRITE_TOKEN:-}
       MCP_ORIGIN: ${MCP_ORIGIN:-}

@@ -1,5 +1,5 @@
 services:
-  echo:
+  hush:
     depends_on:
       postgres:
         condition: service_healthy
@@ -7,18 +7,18 @@ services:
       default: {}
       archive: {}
     environment:
-      DATABASE_URL: postgres://echo:${ECHO_DB_PASSWORD:?Generate a hex password}@postgres:5432/echo?sslmode=disable&connect_timeout=8
+      DATABASE_URL: postgres://hush:${HUSH_DB_PASSWORD:?Generate a hex password}@postgres:5432/hush?sslmode=disable&connect_timeout=8
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     networks: [archive]
     environment:
-      POSTGRES_USER: echo
-      POSTGRES_PASSWORD: ${ECHO_DB_PASSWORD:?Generate a hex password}
-      POSTGRES_DB: echo
-    volumes: [echo_database:/var/lib/postgresql/data]
+      POSTGRES_USER: hush
+      POSTGRES_PASSWORD: ${HUSH_DB_PASSWORD:?Generate a hex password}
+      POSTGRES_DB: hush
+    volumes: [hush_database:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U echo -d echo"]
+      test: ["CMD-SHELL", "pg_isready -U hush -d hush"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -26,4 +26,4 @@ networks:
   archive:
     internal: true
 volumes:
-  echo_database:
+  hush_database:

@@ -43,7 +43,7 @@ func TestScopesAndMCP(t *testing.T) {
 		if w.Code != status {
 			t.Fatalf("%s %s: wanted %d got %d", method, url, status, w.Code)
 		}
-		if (status == 201 || status == 204) && w.Header().Get("X-Echo-SHA256") != digest {
+		if (status == 201 || status == 204) && w.Header().Get("X-Hush-SHA256") != digest {
 			t.Fatal("missing digest")
 		}
 		return w.Body.String()
@@ -66,7 +66,7 @@ func TestScopesAndMCP(t *testing.T) {
 	check(reader, "POST", "/mcp", "{}", "https://attacker.invalid", 403)
 	check(reader, "POST", "/mcp", `{"jsonrpc":"2.0","method":"notifications/initialized"}`, "", 202)
 	row, _ := read(id)
-	row.Text = "слово"
+	row.Text = "word"
 	row.Title = "Agenda"
 	row.Summary = "summary"
 	row.State = "ready"
@@ -80,7 +80,7 @@ func TestScopesAndMCP(t *testing.T) {
 		{"initialize", `{"protocolVersion":"2025-06-18"}`, "2025-06-18"},
 		{"tools/call", `{"name":"search_notes","arguments":{"query":"agenda"}}`, "Agenda"},
 		{"tools/list", "{}", "search_notes"},
-		{"tools/call", `{"name":"search_notes","arguments":{"query":"СЛОВО"}}`, id},
+		{"tools/call", `{"name":"search_notes","arguments":{"query":"WORD"}}`, id},
 		{"tools/call", `{"name":"get_note","arguments":{"id":"` + id + `"}}`, "summary"},
 		{"tools/call", `{"name":"get_note","arguments":{"id":"../foo"}}`, "-32602"},
 		{"tools/call", `{"name":"delete_note"}`, "-32602"},
@@ -123,7 +123,7 @@ func TestDeleteDiscardsStaleResults(t *testing.T) {
 		if w.Code != status {
 			t.Fatalf("%s %s: wanted %d got %d", method, url, status, w.Code)
 		}
-		return w.Header().Get("X-Echo-SHA256")
+		return w.Header().Get("X-Hush-SHA256")
 	}
 	check(owner, "DELETE", path, "", 404)
 	check(writer, "PUT", path, audio, 201)

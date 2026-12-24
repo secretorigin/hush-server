@@ -1,0 +1,32 @@
+services:
+  echo:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["recordings:/data"]
+    ports: ["127.0.0.1:${PORT:-17860}:8080"]
+    environment:
+      ECHO_TOKEN: ${ECHO_TOKEN:?Generate ECHO_TOKEN}
+      READ_TOKEN: ${READ_TOKEN:-}
+      WRITE_TOKEN: ${WRITE_TOKEN:-}
+      MCP_ORIGIN: ${MCP_ORIGIN:-}
+      ASR_URL: ${ASR_URL:-http://whisper:9000/asr?output=json}
+      ASR_URL_RU: ${ASR_URL_RU:-}
+      ASR_URL_EN: ${ASR_URL_EN:-}
+      ASR_URL_DE: ${ASR_URL_DE:-}
+      SUMMARY_URL: ${SUMMARY_URL:-}
+      RAG_URL: ${RAG_URL:-}
+      WORKER_TOKEN: ${WORKER_TOKEN:-}
+  whisper:
+    image: onerahmet/openai-whisper-asr-webservice@sha256:fd36d1c44e4509720b0c4c578e62b62d72b76be194a79a680958b2a548d4070b
+    profiles: [local]
+    restart: unless-stopped
+    environment:
+      ASR_MODEL: ${ASR_MODEL:-base}
+      ASR_ENGINE: faster_whisper
+    volumes: ["models:/root/.cache"]
+volumes:
+  recordings:
+  models:

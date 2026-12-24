@@ -1,0 +1,12 @@
+*
+!/.gitignore
+!/.dockerignore
+!/README.md
+!/Dockerfile
+!/compose.yaml
+!/compose.postgres.yaml
+!/setup.sh
+!/server/
+!/server/*.go
+!/server/go.mod
+!/server/go.sum
